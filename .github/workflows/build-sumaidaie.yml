@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Launch Gate and Patches
+      - name: Setup Global Launch Gate and Patches
         run: |
           python3 - << 'EOF'
           import re
@@ -21,6 +21,20 @@ jobs:
             const { palette } = useAppPalette();
             const [visible, setVisible] = useState(true);
             const modalBg = solidColor(palette, 'bg');
+
+            useEffect(() => {
+              let lastBackground = 0;
+              const sub = AppState.addEventListener('change', state => {
+                if (state === 'background') {
+                  lastBackground = Date.now();
+                } else if (state === 'active') {
+                  if (lastBackground > 0 && Date.now() - lastBackground > 2000) {
+                    setVisible(true);
+                  }
+                }
+              });
+              return () => sub.remove();
+            }, []);
 
             if (!visible) return null;
 
@@ -47,6 +61,7 @@ jobs:
           });
           '''
 
+          # 1. Add LaunchDedicationGate to DedicationCard.tsx
           with open('src/dedication/DedicationCard.tsx', 'r', encoding='utf-8') as f:
               card = f.read()
 
@@ -56,16 +71,21 @@ jobs:
                   f.write(card)
               print('LaunchDedicationGate added to DedicationCard.tsx!')
 
-          with open('src/screens/HomeScreen.tsx', 'r', encoding='utf-8') as f:
-              home = f.read().replace('\r\n', '\n')
+          # 2. Inject LaunchDedicationGate into AppNavigationRoot.tsx (GLOBAL for all tabs)
+          with open('src/AppNavigationRoot.tsx', 'r', encoding='utf-8') as f:
+              nav = f.read().replace('\r\n', '\n')
 
-          if 'LaunchDedicationGate' not in home:
-              home = "import { LaunchDedicationGate } from '../dedication/DedicationCard';\n" + home
-              home = home.replace("<EidScreenHost />", "<EidScreenHost />\n    <LaunchDedicationGate />")
-              with open('src/screens/HomeScreen.tsx', 'w', encoding='utf-8') as f:
-                  f.write(home)
-              print('LaunchDedicationGate injected into HomeScreen.tsx!')
+          if 'LaunchDedicationGate' not in nav:
+              nav = "import { LaunchDedicationGate } from './dedication/DedicationCard';\n" + nav
+              nav = nav.replace(
+                  "<SystemNavigationScrim palette={palette} />",
+                  "<SystemNavigationScrim palette={palette} />\n      <LaunchDedicationGate />"
+              )
+              with open('src/AppNavigationRoot.tsx', 'w', encoding='utf-8') as f:
+                  f.write(nav)
+              print('LaunchDedicationGate injected into AppNavigationRoot.tsx globally!')
 
+          # 3. Patch App Names
           for path, name in [
               ('android/app/src/main/res/values/strings.xml', 'Sumaidaie'),
               ('android/app/src/main/res/values-ar/strings.xml', 'الصميدع')
