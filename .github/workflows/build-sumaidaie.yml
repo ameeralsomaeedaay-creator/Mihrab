@@ -16,6 +16,20 @@ jobs:
           python3 - << 'EOF'
           import re
 
+          # 1. Fix Imports and add LaunchDedicationGate to DedicationCard.tsx
+          with open('src/dedication/DedicationCard.tsx', 'r', encoding='utf-8') as f:
+              card = f.read()
+
+          # Ensure useEffect and AppState are imported
+          card = card.replace(
+              "import { memo, useState } from 'react';",
+              "import { memo, useEffect, useState } from 'react';"
+          )
+          card = card.replace(
+              "View,\n} from 'react-native';",
+              "View,\n  AppState,\n} from 'react-native';"
+          )
+
           gate_code = '''
           export const LaunchDedicationGate = memo(function LaunchDedicationGate() {
             const { palette } = useAppPalette();
@@ -61,15 +75,12 @@ jobs:
           });
           '''
 
-          # 1. Add LaunchDedicationGate to DedicationCard.tsx
-          with open('src/dedication/DedicationCard.tsx', 'r', encoding='utf-8') as f:
-              card = f.read()
-
           if 'LaunchDedicationGate' not in card:
               card += '\n' + gate_code
-              with open('src/dedication/DedicationCard.tsx', 'w', encoding='utf-8') as f:
-                  f.write(card)
-              print('LaunchDedicationGate added to DedicationCard.tsx!')
+
+          with open('src/dedication/DedicationCard.tsx', 'w', encoding='utf-8') as f:
+              f.write(card)
+          print('DedicationCard.tsx updated and fixed!')
 
           # 2. Inject LaunchDedicationGate into AppNavigationRoot.tsx (GLOBAL for all tabs)
           with open('src/AppNavigationRoot.tsx', 'r', encoding='utf-8') as f:
