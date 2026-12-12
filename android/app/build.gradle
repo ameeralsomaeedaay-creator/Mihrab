@@ -258,7 +258,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.prayer_times"
+applicationId "com.sumaidaie.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 306
