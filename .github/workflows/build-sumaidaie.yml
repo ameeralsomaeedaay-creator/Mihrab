@@ -14,49 +14,48 @@ jobs:
       - name: Setup Launch Gate and Patches
         run: |
           python3 - << 'EOF'
-          import sys, re
+          import re
 
-          # 1. Update DedicationCard.tsx to include the Launch Gate
-          gate_code = """
-export const LaunchDedicationGate = memo(function LaunchDedicationGate() {
-  const { palette } = useAppPalette();
-  const [visible, setVisible] = useState(true);
-  const modalBg = solidColor(palette, 'bg');
+          gate_code = '''
+          export const LaunchDedicationGate = memo(function LaunchDedicationGate() {
+            const { palette } = useAppPalette();
+            const [visible, setVisible] = useState(true);
+            const modalBg = solidColor(palette, 'bg');
 
-  if (!visible) return null;
+            if (!visible) return null;
 
-  return (
-    <Modal visible={visible} animationType="fade" transparent={false} onRequestClose={() => {}}>
-      <View style={{ flex: 1, backgroundColor: modalBg }}>
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: SPACING.lg, paddingBottom: SPACING.xxl }}>
-          <DedicationContent />
-          <DuasAndLicenseSection />
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setVisible(false)}
-            style={({ pressed }) => [
-              styles.closeButton,
-              { backgroundColor: palette.accentSolid, marginTop: SPACING.lg, paddingVertical: SPACING.md },
-              pressed && styles.pressed,
-            ]}>
-            <Text style={[styles.closeButtonText, { fontSize: TYPE.title3.fontSize }]}>التالي · الدخول إلى التطبيق ›</Text>
-          </Pressable>
-        </ScrollView>
-      </View>
-    </Modal>
-  );
-});
-"""
+            return (
+              <Modal visible={visible} animationType="fade" transparent={false} onRequestClose={() => {}}>
+                <View style={{ flex: 1, backgroundColor: modalBg }}>
+                  <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: SPACING.lg, paddingBottom: SPACING.xxl }}>
+                    <DedicationContent />
+                    <DuasAndLicenseSection />
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => setVisible(false)}
+                      style={({ pressed }) => [
+                        styles.closeButton,
+                        { backgroundColor: palette.accentSolid, marginTop: SPACING.lg, paddingVertical: SPACING.md },
+                        pressed && styles.pressed,
+                      ]}>
+                      <Text style={[styles.closeButtonText, { fontSize: TYPE.title3.fontSize }]}>التالي · الدخول إلى التطبيق ›</Text>
+                    </Pressable>
+                  </ScrollView>
+                </View>
+              </Modal>
+            );
+          });
+          '''
+
           with open('src/dedication/DedicationCard.tsx', 'r', encoding='utf-8') as f:
               card = f.read()
 
           if 'LaunchDedicationGate' not in card:
-              card += "\n" + gate_code
+              card += '\n' + gate_code
               with open('src/dedication/DedicationCard.tsx', 'w', encoding='utf-8') as f:
                   f.write(card)
-              print("LaunchDedicationGate added to DedicationCard.tsx!")
+              print('LaunchDedicationGate added to DedicationCard.tsx!')
 
-          # 2. Inject Launch Gate into HomeScreen.tsx
           with open('src/screens/HomeScreen.tsx', 'r', encoding='utf-8') as f:
               home = f.read().replace('\r\n', '\n')
 
@@ -65,9 +64,8 @@ export const LaunchDedicationGate = memo(function LaunchDedicationGate() {
               home = home.replace("<EidScreenHost />", "<EidScreenHost />\n    <LaunchDedicationGate />")
               with open('src/screens/HomeScreen.tsx', 'w', encoding='utf-8') as f:
                   f.write(home)
-              print("LaunchDedicationGate injected into HomeScreen.tsx!")
+              print('LaunchDedicationGate injected into HomeScreen.tsx!')
 
-          # 3. Patch App Names
           for path, name in [
               ('android/app/src/main/res/values/strings.xml', 'Sumaidaie'),
               ('android/app/src/main/res/values-ar/strings.xml', 'الصميدع')
@@ -78,9 +76,9 @@ export const LaunchDedicationGate = memo(function LaunchDedicationGate() {
                   s = re.sub(r'<string name="app_name">.*?</string>', f'<string name="app_name">{name}</string>', s)
                   with open(path, 'w', encoding='utf-8') as f:
                       f.write(s)
-                  print(f"Patched {path}")
+                  print(f'Patched {path}')
               except Exception as e:
-                  print(f"Notice: {e}")
+                  print(f'Notice: {e}')
           EOF
 
       - uses: actions/setup-node@v4
