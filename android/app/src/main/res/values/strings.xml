@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Mihrab</string>
+<string name="app_name">Sumaidaie</string>
     <!-- Picker entries are named for WHAT THEY SHOW, not for how big they
          are. "Mihrab (Medium)" and "Mihrab (Large)" sat next to each other
          claiming the same 4x2 footprint, so the only way to find out which
