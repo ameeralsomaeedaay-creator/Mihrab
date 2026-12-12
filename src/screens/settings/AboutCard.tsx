@@ -14,6 +14,7 @@ import type { RootStackParamList } from '../../navigation/types';
 import { resetAppData } from '../../settings/storage';
 import { DEFAULT_SETTINGS } from '../../settings/types';
 import { ChangelogSheet } from '../../polish/ChangelogSheet';
+import { DedicationFullModal } from '../../dedication/DedicationCard';
 import { NestedPageRows } from './NestedPageRows';
 import { devicesSectionShown } from './subpages';
 import {
@@ -57,6 +58,7 @@ function AboutCardImpl() {
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { settings, updateSettings } = usePrayerSettings();
   const [changelogOpen, setChangelogOpen] = useState(false);
+  const [dedicationOpen, setDedicationOpen] = useState(false);
 
   // Hidden "developer mode" unlock: tap the version 5× (resets after a 1.5 s
   // pause) to reveal the data-statistics toggle, à la Android developer mode.
@@ -131,6 +133,14 @@ function AboutCardImpl() {
 
   return (
     <>
+      <SettingsGroup title="صدقة جارية">
+        <SettingsLinkRow
+          title="الشهيد بإذن الله رضا هاشم محمد وعقيلته"
+          help="الإهداء، صور الأبناء، والأدعية المأثورة · اضغط للعرض"
+          onPress={() => setDedicationOpen(true)}
+        />
+      </SettingsGroup>
+
       <SettingsGroup title={t('settings.dataAndPrivacy')}>
         {/* The backup's row is on Settings → Sync & backup, with sync:
             two answers to one question. It stays here only on a build
@@ -243,6 +253,10 @@ function AboutCardImpl() {
       <ChangelogSheet
         visible={changelogOpen}
         onClose={() => setChangelogOpen(false)}
+      />
+      <DedicationFullModal
+        visible={dedicationOpen}
+        onClose={() => setDedicationOpen(false)}
       />
     </>
   );
