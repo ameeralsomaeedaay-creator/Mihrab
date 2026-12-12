@@ -1,0 +1,108 @@
+name: Build Sumaidaie APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Auto-patch HomeScreen and App Names
+        run: |
+          python3 - << 'EOF'
+          import re
+
+          # 1. Auto-patch HomeScreen.tsx
+          with open('src/screens/HomeScreen.tsx', 'r', encoding='utf-8') as f:
+              home = f.read()
+
+          if 'DedicationCard' not in home:
+              home = re.sub(
+                  r"(import\s*\{\s*HomeFeaturesOffer\s*\}\s*from\s*'\.\./home/HomeFeaturesOffer';)",
+                  r"import { DedicationCard } from '../dedication/DedicationCard';\n\1",
+                  home
+              )
+              home = re.sub(
+                  r"(<View\s+style=\{styles\.dashSide\}>\s*\{quranShortcut\})",
+                  r"\1\n                <DedicationCard />",
+                  home
+              )
+              home = re.sub(
+                  r"(\)\s*:\s*\(\s*ramadanRows\(fullBleed\)\s*\)\s*\}\s*)(\n\s*</View>)",
+                  r"\1\n              {minimal ? null : <DedicationCard spaced={fullBleed} />}\2",
+                  home
+              )
+              with open('src/screens/HomeScreen.tsx', 'w', encoding='utf-8') as f:
+                  f.write(home)
+              print("HomeScreen.tsx patched successfully!")
+
+          # 2. Auto-patch App Names
+          for path, name in [
+              ('android/app/src/main/res/values/strings.xml', 'Sumaidaie'),
+              ('android/app/src/main/res/values-ar/strings.xml', 'الصميدع')
+          ]:
+              try:
+                  with open(path, 'r', encoding='utf-8') as f:
+                      s = f.read()
+                  s = re.sub(r'<string name="app_name">.*?</string>', f'<string name="app_name">{name}</string>', s)
+                  with open(path, 'w', encoding='utf-8') as f:
+                      f.write(s)
+                  print(f"Patched {path}")
+              except Exception as e:
+                  print(f"Notice: {e}")
+          EOF
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v3
+
+      - name: Normalize dedication image extensions if needed
+        run: |
+          mkdir -p src/dedication/images
+          cd src/dedication/images
+          for f in *; do
+            ext="${f##*.}"
+            base="${f%.*}"
+            if [ "$ext" = "JPEG" ] || [ "$ext" = "JPG" ] || [ "$ext" = "jpeg" ]; then
+              mv -f "$f" "${base}.jpg" || true
+            fi
+          done
+
+      - name: Lower compileSdk as F-Droid recipe does
+        working-directory: android/app
+        run: |
+          grep -E "^\s+- sed -i 's/(SdkVersion|\"37)" ../../contrib/fdroid/com.prayer_times.yml \
+            | sed -E 's/^\s+- //' > /tmp/fdroid-sdk.sh
+          cat /tmp/fdroid-sdk.sh
+          test -s /tmp/fdroid-sdk.sh
+          sh /tmp/fdroid-sdk.sh
+          grep -n "compileSdkVersion" ../build.gradle
+
+      - name: Assemble the F-Droid release APK
+        working-directory: android
+        run: >-
+          ./gradlew assembleFdroidRelease
+          -PreactNativeArchitectures=arm64-v8a
+          --no-daemon --stacktrace
+
+      - name: Upload Sumaidaie APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sumaidaie-APK
+          path: android/app/build/outputs/apk/fdroid/release/*.apk
+          if-no-files-found: error
