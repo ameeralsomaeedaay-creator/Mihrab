@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">محراب</string>
+<string name="app_name">الصميدع</string>
     <string name="widget_name_small">محراب · الصلاة التالية</string>
     <string name="widget_name_medium">محراب · أوقات الصلاة</string>
     <string name="widget_name_large">محراب · أوقات الصلاة (القديم)</string>
