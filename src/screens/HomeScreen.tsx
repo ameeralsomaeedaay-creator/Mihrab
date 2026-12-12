@@ -135,6 +135,7 @@ import { firstWindowEnd } from '../journal/quickLog';
 import { syncPrayerSilence } from '../notifications/prayerSilence';
 import { rescheduleDuaReminders } from '../notifications/duaReminders';
 import { rescheduleRamadanAlerts } from '../notifications/ramadanAlerts';
+import { DedicationCard } from '../dedication/DedicationCard';
 import { HomeFeaturesOffer } from '../home/HomeFeaturesOffer';
 import { WebBookmarkOffer } from '../home/WebBookmarkOffer';
 import { SkyThemeOffer } from '../home/SkyThemeOffer';
