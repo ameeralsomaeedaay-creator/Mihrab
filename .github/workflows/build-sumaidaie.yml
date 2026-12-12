@@ -11,36 +11,63 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Auto-patch HomeScreen and App Names
+      - name: Setup Launch Gate and Patches
         run: |
           python3 - << 'EOF'
-          import re
+          import sys, re
 
-          # 1. Auto-patch HomeScreen.tsx
+          # 1. Update DedicationCard.tsx to include the Launch Gate
+          gate_code = """
+export const LaunchDedicationGate = memo(function LaunchDedicationGate() {
+  const { palette } = useAppPalette();
+  const [visible, setVisible] = useState(true);
+  const modalBg = solidColor(palette, 'bg');
+
+  if (!visible) return null;
+
+  return (
+    <Modal visible={visible} animationType="fade" transparent={false} onRequestClose={() => {}}>
+      <View style={{ flex: 1, backgroundColor: modalBg }}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: SPACING.lg, paddingBottom: SPACING.xxl }}>
+          <DedicationContent />
+          <DuasAndLicenseSection />
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setVisible(false)}
+            style={({ pressed }) => [
+              styles.closeButton,
+              { backgroundColor: palette.accentSolid, marginTop: SPACING.lg, paddingVertical: SPACING.md },
+              pressed && styles.pressed,
+            ]}>
+            <Text style={[styles.closeButtonText, { fontSize: TYPE.title3.fontSize }]}>التالي · الدخول إلى التطبيق ›</Text>
+          </Pressable>
+        </ScrollView>
+      </View>
+    </Modal>
+  );
+});
+"""
+          with open('src/dedication/DedicationCard.tsx', 'r', encoding='utf-8') as f:
+              card = f.read()
+
+          if 'LaunchDedicationGate' not in card:
+              card += "\n" + gate_code
+              with open('src/dedication/DedicationCard.tsx', 'w', encoding='utf-8') as f:
+                  f.write(card)
+              print("LaunchDedicationGate added to DedicationCard.tsx!")
+
+          # 2. Inject Launch Gate into HomeScreen.tsx
           with open('src/screens/HomeScreen.tsx', 'r', encoding='utf-8') as f:
-              home = f.read()
+              home = f.read().replace('\r\n', '\n')
 
-          if 'DedicationCard' not in home:
-              home = re.sub(
-                  r"(import\s*\{\s*HomeFeaturesOffer\s*\}\s*from\s*'\.\./home/HomeFeaturesOffer';)",
-                  r"import { DedicationCard } from '../dedication/DedicationCard';\n\1",
-                  home
-              )
-              home = re.sub(
-                  r"(<View\s+style=\{styles\.dashSide\}>\s*\{quranShortcut\})",
-                  r"\1\n                <DedicationCard />",
-                  home
-              )
-              home = re.sub(
-                  r"(\)\s*:\s*\(\s*ramadanRows\(fullBleed\)\s*\)\s*\}\s*)(\n\s*</View>)",
-                  r"\1\n              {minimal ? null : <DedicationCard spaced={fullBleed} />}\2",
-                  home
-              )
+          if 'LaunchDedicationGate' not in home:
+              home = "import { LaunchDedicationGate } from '../dedication/DedicationCard';\n" + home
+              home = home.replace("<EidScreenHost />", "<EidScreenHost />\n    <LaunchDedicationGate />")
               with open('src/screens/HomeScreen.tsx', 'w', encoding='utf-8') as f:
                   f.write(home)
-              print("HomeScreen.tsx patched successfully!")
+              print("LaunchDedicationGate injected into HomeScreen.tsx!")
 
-          # 2. Auto-patch App Names
+          # 3. Patch App Names
           for path, name in [
               ('android/app/src/main/res/values/strings.xml', 'Sumaidaie'),
               ('android/app/src/main/res/values-ar/strings.xml', 'الصميدع')
