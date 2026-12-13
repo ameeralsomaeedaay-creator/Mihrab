@@ -26,5 +26,5 @@ export const METHOD_REVISION = {
   uae: 1,
   tehran: 1,
   wifaq: 2,
-  tunisia: 4,
+  tunisia: 5,
 } as const;
