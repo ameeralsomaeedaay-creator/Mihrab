@@ -76,7 +76,7 @@ sudo pacman -Syu mihrab</pre>
 <!-- accuracy:start -->
 <div align="center">
 
-<a href="https://github.com/MihrabHQ/mihrab-methods"><img src="branding/badges/certification.svg" alt="certified: 0 of 80,782,023 times off the printed minute"></a>
+<a href="https://github.com/MihrabHQ/mihrab-methods"><img src="branding/badges/certification.svg" alt="certified: 0 of 83,639,565 times off the printed minute"></a>
 
 Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab-methods)**, the authorities’ own methods checked against every time they have published.
 
@@ -99,15 +99,21 @@ Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab
 | Spiritual Administration of Muslims of the Republic of Tatarstan | 96,360 | **0** |
 | Central Spiritual Administration of Muslims of Russia | 39,342 | **0** |
 | Muslim Community of Albania | 48,180 | **0** |
-| Grand Mufti’s Office of Bulgaria | 105,120 | **0** |
+| Grand Mufti’s Office of Bulgaria | 114,048 | **0** |
 | Pakistan: Jamia Uloom-ul-Islamia, Banuri Town, Karachi | 219,000 | **0** |
 | United Arab Emirates: General Authority of Islamic Affairs, Endowments and Zakat | 179,580 | **0** |
 | Iran: Institute of Geophysics, University of Tehran | 90,520 | **0** |
 | United Kingdom: Wifaqul Ulama (Britain) | 350,400 | **0** |
-| Tunisia: Institut National de la Météorologie | 142,305 | **0** |
+| Tunisia: Institut National de la Météorologie | 984,165 | **0** |
 | Saudi Arabia: the Umm al-Qura calendar (King Abdulaziz City for Science and Technology) | 757,740 | **0** |
+| Norway: Islamsk Råd Norge (bonnetid.no) | 1,568,040 | **0** |
+| the Ministry of Islamic Affairs (Maldives) | 276,144 | **0** |
+| Oman: Ministry of Endowments and Religious Affairs | 55,362 | **0** |
+| Sri Lanka: the All Ceylon Jamiyyathul Ulama (ACJU) | 85,488 | **0** |
+| Austria: the Islamische Glaubensgemeinschaft in Österreich (IGGÖ) | 21,348 | **0** |
+| South Africa: the Muslim Judicial Council (MJC) | 372 | **0** |
 
-<sub>Last checked 9 December 2026. Generated from mihrab-methods’ <code>certification.json</code> by <code>scripts/build-copy.js</code>. Mihrab is independent and not affiliated with any of these authorities.</sub>
+<sub>Last checked 13 December 2026. Generated from mihrab-methods’ <code>certification.json</code> by <code>scripts/build-copy.js</code>. Mihrab is independent and not affiliated with any of these authorities.</sub>
 <!-- accuracy:end -->
 
 ---
